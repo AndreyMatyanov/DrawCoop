@@ -15,11 +15,16 @@ namespace DrawCoop.Exceptions
         {
             var problemDetails = MapExceptionToProblemDetails(exception);
 
-            if (exception is not NotFoundException)
+            if (IsServerError(problemDetails.Status))
                 LogException(exception);
 
             await WriteProblemDetailsAsync(httpContext, problemDetails, cancellationToken);
             return true;
+        }
+
+        private static bool IsServerError(int? status)
+        {
+            return status is >= StatusCodes.Status500InternalServerError || status is null;
         }
 
         private static ProblemDetails CreateProblemDetails(int statusCode, string title, string? detail)
@@ -28,7 +33,7 @@ namespace DrawCoop.Exceptions
         }
 
         private void LogException(Exception exception) =>
-            logger.LogError(exception, "Необработанное исключение при выполнении запроса");
+            logger.LogError(exception, "Unhandled exception during request execution");
 
         private static Task WriteProblemDetailsAsync(HttpContext httpContext, ProblemDetails problemDetails, CancellationToken cancellationToken)
         {
@@ -41,13 +46,19 @@ namespace DrawCoop.Exceptions
             {
                 NotFoundException ex => CreateProblemDetails(
                     StatusCodes.Status404NotFound,
-                    "Ресурс не найден",
+                    "Resource not found",
                     ex.Message
+                    ),
+
+                BadHttpRequestException ex => CreateProblemDetails(
+                    ex.StatusCode,
+                    "Invalid request",
+                    "Invalid data in request"
                     ),
 
                 _ => CreateProblemDetails(
                     StatusCodes.Status500InternalServerError,
-                    "Внутренняя ошибка сервера",
+                    "Internal Server Error",
                     null
                     )
             };
