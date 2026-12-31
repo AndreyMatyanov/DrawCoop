@@ -7,7 +7,7 @@ namespace DrawCoop.DTOs.Validation
         protected override ValidationResult? IsValid(object? value, ValidationContext context)
         {
             if (value is Guid guidValue && guidValue == Guid.Empty)
-                return new ValidationResult(ErrorMessage ?? "Guid не должно состоять из одних нулей");
+                return new ValidationResult(ErrorMessage ?? "Guid must not consist solely of zeros");
 
             return ValidationResult.Success;
         }
