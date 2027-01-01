@@ -79,6 +79,26 @@ namespace DrawCoop.Services
             }
         }
 
+        public string GetParticipantName(Guid boardId, Guid userId)
+        {
+            lock (registryLock)
+            {
+                var entry = FindParticipantConnections(boardId, userId);
+                return entry.Participant.UserName;
+            }
+        }
+
+        // call only in lock
+        private ParticipantConnections FindParticipantConnections(Guid boardId, Guid userId)
+        {
+            if (!participantsByBoard.TryGetValue(boardId, out var participants)
+                || !participants.TryGetValue(userId, out var entry))
+            {
+                throw new NotConnectedException("You are not connected to this board");
+            }
+            return entry;
+        }
+
         // call only in lock
         private Dictionary<Guid, ParticipantConnections> GetOrCreateBoardParticipants(Guid boardId)
         {

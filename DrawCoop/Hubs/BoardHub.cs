@@ -9,17 +9,20 @@ namespace DrawCoop.Hubs
         private readonly BoardConnectionRegistry registry;
         private readonly IUserService userService;
         private readonly IBoardStateService boardStateService;
+        private readonly IBoardActionProcessor actionProcessor;
         private readonly ILogger<BoardHub> logger;
 
         public BoardHub(
-            BoardConnectionRegistry registry, 
-            IBoardStateService boardStateService, 
+            BoardConnectionRegistry registry,
+            IBoardStateService boardStateService,
+            IBoardActionProcessor actionProcessor,
             IUserService userService,
             ILogger<BoardHub> logger
             )
         {
             this.registry = registry;
             this.boardStateService = boardStateService;
+            this.actionProcessor = actionProcessor;
             this.userService = userService;
             this.logger = logger;
         }
@@ -35,6 +38,14 @@ namespace DrawCoop.Hubs
             }
 
             return state;
+        }
+
+        public async Task<BoardActionResponse> SendBoardAction(SendBoardActionRequest request)
+        {
+            var binding = registry.GetBinding(Context.ConnectionId);
+            var response = await actionProcessor.ProcessAsync(binding, request, Context.ConnectionAborted);
+            await NotifyActionReceivedAsync(binding.BoardId, response);
+            return response;
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
@@ -90,6 +101,19 @@ namespace DrawCoop.Hubs
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to notify participants of board {BoardId} about the entry of {UserId}", boardId, participant.UserId);
+            }
+        }
+
+        private async Task NotifyActionReceivedAsync(Guid boardId, BoardActionResponse action)
+        {
+            try
+            {
+                await Clients.OthersInGroup(GetGroupName(boardId))
+                    .SendAsync(BoardHubEvents.ActionReceived, action);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to notify participants of board {BoardId} about the action {ActionId}", boardId, action.Id);
             }
         }
 

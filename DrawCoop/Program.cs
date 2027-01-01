@@ -16,6 +16,7 @@ builder.Services.AddScoped<IBoardService, BoardService>();
 builder.Services.AddScoped<IBoardStateService, BoardStateService>();
 builder.Services.AddScoped<ISnapshotService, SnapshotService>();
 builder.Services.AddScoped<IBoardActionService, BoardActionService>();
+builder.Services.AddScoped<IBoardActionRecorder, BoardActionRecorder>();
 builder.Services.AddSingleton<BoardConnectionRegistry>();
 builder.Services.AddSingleton<BoardLockRegistry>();
 builder.Services.AddExceptionHandler<ExceptionHandler>();

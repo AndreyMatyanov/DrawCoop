@@ -1,7 +1,7 @@
 ﻿namespace DrawCoop.Exceptions
 {
-    public class InvalidRequestException: Exception
+    public class InvalidRequestException : Exception
     {
-        public InvalidRequestException(string message): base(message) { }
+        public InvalidRequestException(string message) : base(message) { }
     }
 }
