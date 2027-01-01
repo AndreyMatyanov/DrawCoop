@@ -1,8 +1,7 @@
 ﻿using DrawCoop.Data;
-using DrawCoop.Data.Models;
 using DrawCoop.DTOs;
+using DrawCoop.Mapper;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 
 namespace DrawCoop.Services
 {
@@ -16,46 +15,26 @@ namespace DrawCoop.Services
 
         public async Task<List<BoardActionResponse>> GetActionsAfterAsync(Guid boardId, int afterActionNumber)
         {
-            var rows = await FetchActionRowsAsync(boardId, afterActionNumber);
-            return rows.Select(MapToResponse).ToList();
-        }
-
-        private Task<List<ActionRow>> FetchActionRowsAsync(Guid boardId, int afterActionNumber) =>
-            context.Actions
+            var rows = await context.Actions
+                .AsNoTracking()
                 .Where(a => a.BoardId == boardId && a.Number > afterActionNumber)
+                .Join(
+                    context.Users,
+                    action => action.UserId,
+                    user => user.Id,
+                    (action, user) => new ActionRow(
+                        action.Number,
+                        action.Id,
+                        action.Type,
+                        action.FigureType,
+                        action.Changes,
+                        action.UndoneActionNumber,
+                        action.UserId,
+                        user.Name))
                 .OrderBy(a => a.Number)
-                .Select(a => new ActionRow(
-                    a.Number,
-                    a.Id,
-                    a.Type,
-                    a.FigureType,
-                    a.Changes,
-                    a.UndoneActionNumber,
-                    a.UserId,
-                    a.User.Name))
                 .ToListAsync();
 
-        private static BoardActionResponse MapToResponse(ActionRow row) =>
-            new()
-            {
-                Number = row.Number,
-                Id = row.Id,
-                Type = row.Type,
-                FigureType = row.FigureType,
-                Changes = JsonSerializer.Deserialize<JsonElement>(row.Changes),
-                UndoneActionNumber = row.UndoneActionNumber,
-                UserId = row.UserId,
-                UserName = row.UserName
-            };
-
-        private sealed record ActionRow(
-            int Number,
-            Guid Id,
-            ActionType Type,
-            FigureType? FigureType,
-            string Changes,
-            int? UndoneActionNumber,
-            Guid UserId,
-            string UserName);
+            return rows.Select(BoardActionMapper.MapToResponse).ToList();
+        }
     }
 }

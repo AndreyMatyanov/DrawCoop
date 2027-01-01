@@ -16,7 +16,9 @@ namespace DrawCoop.Exceptions
             var problemDetails = MapExceptionToProblemDetails(exception);
 
             if (IsServerError(problemDetails.Status))
+            {
                 LogException(exception);
+            }
 
             await WriteProblemDetailsAsync(httpContext, problemDetails, cancellationToken);
             return true;
@@ -65,6 +67,12 @@ namespace DrawCoop.Exceptions
                 NotConnectedException ex => CreateProblemDetails(
                     StatusCodes.Status409Conflict,
                     "No connections",
+                    ex.Message
+                    ),
+
+                InvalidRequestException ex => CreateProblemDetails(
+                    StatusCodes.Status400BadRequest,
+                    "Invalid request",
                     ex.Message
                     ),
 
