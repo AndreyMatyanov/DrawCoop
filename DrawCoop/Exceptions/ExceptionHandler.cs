@@ -56,6 +56,18 @@ namespace DrawCoop.Exceptions
                     "Invalid data in request"
                     ),
 
+                AlreadyConnectedException ex => CreateProblemDetails(
+                    StatusCodes.Status409Conflict,
+                    "Already connected",
+                    ex.Message
+                    ),
+
+                NotConnectedException ex => CreateProblemDetails(
+                    StatusCodes.Status409Conflict,
+                    "No connections",
+                    ex.Message
+                    ),
+
                 _ => CreateProblemDetails(
                     StatusCodes.Status500InternalServerError,
                     "Internal Server Error",

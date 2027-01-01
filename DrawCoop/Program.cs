@@ -1,7 +1,9 @@
 using DrawCoop.Data;
 using DrawCoop.DTOs;
 using DrawCoop.Exceptions;
+using DrawCoop.Hubs;
 using DrawCoop.Services;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,15 +13,25 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IBoardService, BoardService>();
+builder.Services.AddScoped<IBoardStateService, BoardStateService>();
+builder.Services.AddScoped<ISnapshotService, SnapshotService>();
+builder.Services.AddScoped<IBoardActionService, BoardActionService>();
+builder.Services.AddSingleton<BoardConnectionRegistry>();
 builder.Services.AddExceptionHandler<ExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddSignalR(options =>
+{
+    options.AddFilter<HubExceptionFilter>();
+});
 builder.Services.AddValidation();
 
 var app = builder.Build();
 app.UseExceptionHandler();
+app.MapHub<BoardHub>("/hubs/board");
 
 var boardsGroup = app.MapGroup("/api/boards");
 var userGroup = app.MapGroup("/api/users");
+
 
 userGroup.MapPut("/", async (UserInfoRequest request, IUserService userService) =>
 {

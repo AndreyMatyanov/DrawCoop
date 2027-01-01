@@ -1,6 +1,7 @@
 ﻿using DrawCoop.Data;
 using DrawCoop.Data.Models;
 using DrawCoop.DTOs;
+using DrawCoop.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace DrawCoop.Services
@@ -32,6 +33,16 @@ namespace DrawCoop.Services
         public async Task<bool> IsUserExistAsync(Guid id)
         {
             return await context.Users.AnyAsync(u => u.Id == id);
+        }
+
+        public async Task<string> GetUserNameByIdAsync(Guid id)
+        {
+            string? name = await context.Users.Where(u => u.Id == id).Select(u => u.Name).FirstOrDefaultAsync();
+            if (name == null)
+            {
+                throw new NotFoundException(nameof(User), id);
+            }
+            return name;
         }
 
         private async Task<User?> GetUserByIdAsync(Guid id)

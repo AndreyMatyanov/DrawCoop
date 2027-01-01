@@ -65,5 +65,11 @@ namespace DrawCoop.Services
             context.Boards.Add(board);
             return board;
         }
+
+        public async Task<bool> IsBoardExistAsync(Guid id)
+        {
+            var exist = await context.Boards.AnyAsync(b => b.Id == id);
+            return exist;
+        }
     }
 }
