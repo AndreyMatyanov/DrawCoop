@@ -11,11 +11,15 @@
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
     "@microsoft/signalr": "^11.0.0",
+    "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
+    "tailwindcss": "^4.3.5",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
