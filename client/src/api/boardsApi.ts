@@ -12,12 +12,10 @@ export async function getBoards(
 
 export async function createBoard(
     request: CreateBoardRequest,
-    signal?: AbortSignal,
 ): Promise<BoardSummaryResponse> {
     const { data } = await httpClient.post<BoardSummaryResponse>(
         '/boards',
         request,
-        { signal },
     );
     return data;
 }

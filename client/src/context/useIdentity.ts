@@ -10,18 +10,3 @@ export function useIdentity(): IdentityContextValue {
     }
     return context;
 }
-
-export function getNicknameError(value: string): string | null {
-    const trimmed = value.trim();
-    if (trimmed.length === 0) {
-        return 'Please enter a nickname';
-    }
-    if (trimmed.length > MAX_NICKNAME_LENGTH) {
-        return `Nickname must be at most ${MAX_NICKNAME_LENGTH} characters`;
-    }
-    return null;
-}
-
-export function isValidNickname(value: unknown): value is string {
-    return typeof value === 'string' && getNicknameError(value) === null;
-}
