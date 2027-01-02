@@ -1,8 +1,8 @@
-import { useIdentity } from "../context/useIdentity";
+import { useIdentity } from '../context/useIdentity';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
 export function RequireIdentity() {
-    const {identity} = useIdentity();
+    const { identity } = useIdentity();
     const location = useLocation();
 
     if (!identity) {

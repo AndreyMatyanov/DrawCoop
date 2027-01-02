@@ -40,7 +40,11 @@ export function resolveSafeReturnPath(state: unknown): string {
     }
 
     const from = (state as { from?: LocationLike }).from;
-    if (!from || typeof from.pathname !== 'string' || !isSafeInternalPath(from.pathname)) {
+    if (
+        !from ||
+        typeof from.pathname !== 'string' ||
+        !isSafeInternalPath(from.pathname)
+    ) {
         return DEFAULT_RETURN_PATH;
     }
 

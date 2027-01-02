@@ -7,10 +7,10 @@ export function useIdentityTabSync(
 ): void {
     useEffect(() => {
         return subscribeIdentity((updated) => {
-        setIdentity(updated);
-        if (updated) {
-            markAsRegistered(updated.id);
-        }
+            setIdentity(updated);
+            if (updated) {
+                markAsRegistered(updated.id);
+            }
         });
-  }, [setIdentity, markAsRegistered]);
+    }, [setIdentity, markAsRegistered]);
 }

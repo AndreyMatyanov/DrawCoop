@@ -9,7 +9,9 @@ export interface IdentityContextValue {
     registrationError: string | null;
     registerNewIdentity: (name: string) => Promise<void>;
     updateNickname: (name: string) => Promise<void>;
-    retryRegistration: () => Promise<void>;
+    retryRegistration: () => void;
 }
 
-export const IdentityContext = createContext(null as IdentityContextValue | null);
+export const IdentityContext = createContext(
+    null as IdentityContextValue | null,
+);

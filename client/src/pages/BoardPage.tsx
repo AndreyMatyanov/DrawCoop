@@ -1,3 +1,3 @@
 export function BoardPage() {
-    return(<></>)
+    return <></>;
 }

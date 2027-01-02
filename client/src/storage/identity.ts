@@ -3,7 +3,8 @@ import { getItem, deleteItem, setItem, subscribeKey } from './safeStorage';
 export const IDENTITY_STORAGE_KEY = 'drawcoop:identity';
 export const MAX_NICKNAME_LENGTH = 100;
 
-const GUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const GUID_REGEX =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export interface UserIdentity {
     id: string;
@@ -69,7 +70,9 @@ export function removeIdentity(): void {
 // Form validates input beforehand; this check acts as a domain invariant guard against invalid calls.
 export function createIdentity(name: string): UserIdentity {
     if (!isValidNickname(name)) {
-        throw new Error(`Nickname must be between 1 and ${MAX_NICKNAME_LENGTH} non-whitespace characters`);
+        throw new Error(
+            `Nickname must be between 1 and ${MAX_NICKNAME_LENGTH} non-whitespace characters`,
+        );
     }
     return normalizeIdentity({
         id: crypto.randomUUID(),
@@ -77,15 +80,22 @@ export function createIdentity(name: string): UserIdentity {
     });
 }
 
-export function subscribeIdentity(listener: (identity: UserIdentity | null) => void): () => void {
+export function subscribeIdentity(
+    listener: (identity: UserIdentity | null) => void,
+): () => void {
     return subscribeKey(IDENTITY_STORAGE_KEY, (newValue) => {
         listener(parseIdentity(newValue));
     });
 }
 
-export function updateIdentityName(current: UserIdentity, name: string): UserIdentity {
+export function updateIdentityName(
+    current: UserIdentity,
+    name: string,
+): UserIdentity {
     if (!isValidNickname(name)) {
-        throw new Error(`Nickname must be between 1 and ${MAX_NICKNAME_LENGTH} non-whitespace characters`);
+        throw new Error(
+            `Nickname must be between 1 and ${MAX_NICKNAME_LENGTH} non-whitespace characters`,
+        );
     }
     return normalizeIdentity({
         id: current.id,

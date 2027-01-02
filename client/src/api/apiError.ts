@@ -1,13 +1,18 @@
 import axios from 'axios';
 import type { ProblemDetails } from './types';
 
-export type ApiErrorKind = 'http' | 'network' | 'timeout' | 'canceled' | 'unknown';
+export type ApiErrorKind =
+    'http' | 'network' | 'timeout' | 'canceled' | 'unknown';
 
 export class ApiError extends Error {
     readonly kind: ApiErrorKind;
     readonly status: number | null;
 
-    constructor(kind: ApiErrorKind, message: string, status: number | null = null) {
+    constructor(
+        kind: ApiErrorKind,
+        message: string,
+        status: number | null = null,
+    ) {
         super(message);
         this.name = 'ApiError';
         this.kind = kind;
@@ -22,7 +27,7 @@ export class ApiError extends Error {
 function firstNonEmptyString(...values: unknown[]): string | null {
     for (const value of values) {
         if (typeof value === 'string' && value.trim().length > 0) {
-        return value.trim();
+            return value.trim();
         }
     }
     return null;
@@ -34,10 +39,10 @@ function extractValidationError(errors: unknown): string | null {
     }
     for (const fieldMessages of Object.values(errors)) {
         if (Array.isArray(fieldMessages)) {
-        const message = firstNonEmptyString(...fieldMessages);
-        if (message !== null) {
-            return message;
-        }
+            const message = firstNonEmptyString(...fieldMessages);
+            if (message !== null) {
+                return message;
+            }
         }
     }
     return null;
@@ -58,9 +63,13 @@ function isProblemDetails(value: unknown): value is ProblemDetails {
 function extractHttpErrorMessage(data: unknown, status: number): string {
     if (isProblemDetails(data)) {
         const validationMessage = extractValidationError(data.errors);
-        const message = firstNonEmptyString(data.detail, validationMessage, data.title);
+        const message = firstNonEmptyString(
+            data.detail,
+            validationMessage,
+            data.title,
+        );
         if (message !== null) {
-        return message;
+            return message;
         }
     }
     const rawText = firstNonEmptyString(data);
@@ -78,11 +87,21 @@ export function normalizeAxiosError(error: unknown): ApiError {
         return new ApiError('canceled', 'Request was canceled');
     }
     if (error.code === 'ECONNABORTED') {
-        return new ApiError('timeout', 'Server took too long to respond. Please try again.');
+        return new ApiError(
+            'timeout',
+            'Server took too long to respond. Please try again.',
+        );
     }
     if (error.response) {
         const status = error.response.status;
-        return new ApiError('http', extractHttpErrorMessage(error.response.data, status), status);
+        return new ApiError(
+            'http',
+            extractHttpErrorMessage(error.response.data, status),
+            status,
+        );
     }
-    return new ApiError('network', 'Server is unavailable. Check your connection.');
+    return new ApiError(
+        'network',
+        'Server is unavailable. Check your connection.',
+    );
 }

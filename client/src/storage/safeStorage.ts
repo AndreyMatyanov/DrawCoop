@@ -14,7 +14,7 @@ function switchToMemoryMode(): void {
 
 // Returns: string if found, null if key does not exist, undefined if storage access failer
 function readLocalStorage(key: string): string | null | undefined {
-    try{
+    try {
         return window.localStorage.getItem(key);
     } catch {
         switchToMemoryMode();
@@ -23,7 +23,7 @@ function readLocalStorage(key: string): string | null | undefined {
 }
 
 function writeLocalStorage(key: string, value: string): void {
-    try{
+    try {
         window.localStorage.setItem(key, value);
     } catch {
         switchToMemoryMode();
@@ -39,16 +39,16 @@ function deleteLocalStorage(key: string): void {
 }
 
 function syncMemoryValue(key: string, newValue: string | null): void {
-    if (newValue === null){
+    if (newValue === null) {
         memoryStorage.delete(key);
-    } else{
+    } else {
         memoryStorage.set(key, newValue);
     }
 }
 
 function notifyKeyListeners(key: string, newValue: string | null): void {
     const keyListeners = listenersByKey.get(key);
-    if (!keyListeners){
+    if (!keyListeners) {
         return;
     }
     keyListeners.forEach((listener) => listener(newValue));
@@ -57,12 +57,12 @@ function notifyKeyListeners(key: string, newValue: string | null): void {
 function handleStorageClear(): void {
     memoryStorage.clear();
     listenersByKey.forEach((keyListeners) => {
-        keyListeners.forEach((listener) => listener(null))
-    })
+        keyListeners.forEach((listener) => listener(null));
+    });
 }
 
-function handleWindowStorage(event: StorageEvent): void{
-    if (event.storageArea !== window.localStorage || useMemoryOnly){
+function handleWindowStorage(event: StorageEvent): void {
+    if (event.storageArea !== window.localStorage || useMemoryOnly) {
         return;
     }
     if (event.key === null) {
@@ -73,7 +73,7 @@ function handleWindowStorage(event: StorageEvent): void{
     notifyKeyListeners(event.key, event.newValue);
 }
 
-function ensureWindowListener(): void{
+function ensureWindowListener(): void {
     if (isWindowListenerAttached) {
         return;
     }
@@ -82,7 +82,7 @@ function ensureWindowListener(): void{
 }
 
 function cleanupWindowListenerIfIdle(): void {
-    if (!isWindowListenerAttached || listenersByKey.size > 0){
+    if (!isWindowListenerAttached || listenersByKey.size > 0) {
         return;
     }
     window.removeEventListener('storage', handleWindowStorage);
@@ -100,7 +100,7 @@ function addKeyListener(key: string, listener: StorageKeyListener): void {
 
 function deleteKeyListener(key: string, listener: StorageKeyListener): void {
     const keyListeners = listenersByKey.get(key);
-    if (!keyListeners){
+    if (!keyListeners) {
         return;
     }
     keyListeners.delete(listener);
@@ -108,8 +108,6 @@ function deleteKeyListener(key: string, listener: StorageKeyListener): void {
         listenersByKey.delete(key);
     }
 }
-
-
 
 export function getItem(key: string): string | null {
     if (useMemoryOnly) {
@@ -125,25 +123,28 @@ export function getItem(key: string): string | null {
 
 export function setItem(key: string, value: string): void {
     memoryStorage.set(key, value);
-    if (!useMemoryOnly){
+    if (!useMemoryOnly) {
         writeLocalStorage(key, value);
     }
 }
 
 export function deleteItem(key: string): void {
     memoryStorage.delete(key);
-    if (!useMemoryOnly){
+    if (!useMemoryOnly) {
         deleteLocalStorage(key);
     }
 }
 
 // Notifies only about changes from other tabs; in the current tab, state is updated by
-export function subscribeKey(key: string, listener: StorageKeyListener): () => void {
+export function subscribeKey(
+    key: string,
+    listener: StorageKeyListener,
+): () => void {
     addKeyListener(key, listener);
     ensureWindowListener();
 
     return () => {
         deleteKeyListener(key, listener);
         cleanupWindowListenerIfIdle();
-    }
+    };
 }

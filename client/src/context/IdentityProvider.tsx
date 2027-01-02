@@ -7,8 +7,12 @@ import { useStartupRegistration } from './useStartupRegistration';
 
 export function IdentityProvider({ children }: { children: ReactNode }) {
     const [identity, setIdentity] = useState(loadIdentity);
-    const { registrationStatus, registrationError, markAsRegistered, retryRegistration } =
-        useStartupRegistration(identity);
+    const {
+        registrationStatus,
+        registrationError,
+        markAsRegistered,
+        retryRegistration,
+    } = useStartupRegistration(identity);
 
     useIdentityTabSync(setIdentity, markAsRegistered);
 
@@ -20,20 +24,20 @@ export function IdentityProvider({ children }: { children: ReactNode }) {
 
     const value: IdentityContextValue = useMemo(
         () => ({
-        identity,
-        registrationStatus,
-        registrationError,
-        registerNewIdentity,
-        updateNickname,
-        retryRegistration,
+            identity,
+            registrationStatus,
+            registrationError,
+            registerNewIdentity,
+            updateNickname,
+            retryRegistration,
         }),
         [
-        identity,
-        registrationStatus,
-        registrationError,
-        registerNewIdentity,
-        updateNickname,
-        retryRegistration,
+            identity,
+            registrationStatus,
+            registrationError,
+            registerNewIdentity,
+            updateNickname,
+            retryRegistration,
         ],
     );
 
