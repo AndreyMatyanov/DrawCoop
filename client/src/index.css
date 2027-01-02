@@ -1,2 +1,16 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+
+:root {
+    --radius: 0.5rem;
+
+    --accent: rgb(148, 85, 248);
+}
+
+html,
+body,
+#root {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+}
